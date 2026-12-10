@@ -39,9 +39,9 @@ Menambah pilihan
   akan dideteksi garisnya otomatis, kertas polos memakai jarak baris rata.
 
 Catatan
-- Pengaturan (termasuk API key) disimpan di %APPDATA%\AI-TULIS\config.json,
-  di luar folder ini, jadi tidak ikut terbagi kalau folder ini kamu kirim ke
-  teman.
+- Pengaturan (termasuk API key) disimpan di config.json, satu folder dengan
+  AI-TULIS.bat. Hapus file ini dulu sebelum mengirim folder ke teman supaya
+  API key kamu tidak ikut terkirim. (Tidak ikut ke GitHub.)
 - Selalu baca lagi hasilnya. AI bisa salah menulis nama atau angka.
 - Font tulisan tidak punya simbol seperti # @ &, jadi simbol itu otomatis
   dibuang atau diganti kata.

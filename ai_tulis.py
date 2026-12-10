@@ -27,8 +27,8 @@ from PIL import Image
 
 import engine
 
-CFG_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "AI-TULIS")
-CFG_FILE = os.path.join(CFG_DIR, "config.json")   # di luar folder proyek: API key tidak ikut terbagi
+CFG_FILE = os.path.join(ROOT, "config.json")   # di samping AI-TULIS.bat (tidak ikut git)
+OLD_CFG = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "AI-TULIS", "config.json")
 DOC_EXT = (".pptx", ".pdf", ".docx", ".txt", ".md")
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp")
 DEFAULT_INSTRUKSI = ("Buat resume materi ini dengan bahasa sendiri, seperti mahasiswa "
@@ -40,14 +40,6 @@ def ask(label, default=""):
     tip = f" [{default}]" if default else ""
     val = input(f"{label}{tip}: ").strip().strip('"')
     return val or default
-
-
-def ask_secret(label, has_saved):
-    tip = " [Enter = pakai yang tersimpan]" if has_saved else ""
-    if sys.stdin.isatty():
-        import getpass
-        return getpass.getpass(f"{label}{tip}: ").strip()
-    return input(f"{label}{tip}: ").strip()
 
 
 def choose(label, items, default_name=""):
@@ -66,15 +58,16 @@ def choose(label, items, default_name=""):
 
 
 def load_cfg():
-    try:
-        with open(CFG_FILE, encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
+    for p in (CFG_FILE, OLD_CFG):   # OLD_CFG: lokasi versi lama
+        try:
+            with open(p, encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {}
 
 
 def save_cfg(cfg):
-    os.makedirs(CFG_DIR, exist_ok=True)
     with open(CFG_FILE, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2, ensure_ascii=False)
 
@@ -311,7 +304,7 @@ def main():
     print("\n-- Pengaturan AI (OpenAI compatible) --")
     base_url = ask("Base URL", cfg.get("base_url", "https://api.openai.com/v1"))
     model = ask("Model name", cfg.get("model", ""))
-    key = ask_secret("API key", bool(cfg.get("api_key"))) or cfg.get("api_key", "")
+    key = ask("API key", cfg.get("api_key", ""))
 
     for label, val in (("Font", font), ("Background", bg), ("Folder materi", materi)):
         if not os.path.exists(val):
