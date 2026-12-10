@@ -1,0 +1,47 @@
+AI TULIS - resume tulisan tangan otomatis
+==========================================
+
+Yang dibutuhkan
+- Windows + Python 3.10 ke atas (https://www.python.org/downloads/,
+  centang "Add python.exe to PATH" saat instal).
+- API yang kompatibel dengan OpenAI: base URL, API key, dan nama model.
+  Contoh base URL: https://api.openai.com/v1, https://openrouter.ai/api/v1,
+  atau server lokal seperti http://localhost:11434/v1.
+  Supaya AI bisa membaca slide yang isinya gambar (misalnya nama pemateri di
+  poster judul), pakai model yang bisa membaca gambar.
+
+Font tulisan tangan (wajib, sekali saja)
+- Folder template-tulisan sengaja kosong. Buat font dari tulisan tanganmu sendiri,
+  misalnya lewat https://www.calligraphr.com (isi template, scan, unduh .ttf),
+  lalu taruh file .ttf-nya di folder template-tulisan.
+- Nama file dipakai sebagai pilihan, misalnya tulisan-budi.ttf.
+
+Langkah
+1. Buat folder baru di dalam folder "materi", misalnya materi\RESUME-KKN.
+   Masukkan file materinya: pptx, pdf, docx, txt, md, atau gambar.
+   Satu file = satu materi/pemateri = satu bagian tulisan.
+2. Klik dua kali AI-TULIS.bat.
+3. Isi pertanyaan yang muncul:
+   - Nama dan NIM
+   - Tulisan tangan siapa (font di folder template-tulisan)
+   - Background kertas (gambar di folder background)
+   - Folder materi (pilih nomor, atau tempel path folder)
+   - Instruksi tugas dan jumlah halaman per materi
+   - Base URL, model name, dan API key
+4. Tunggu sampai selesai. Hasilnya ada di output\<nama folder materi>\
+   - halaman_01.png, halaman_02.png, ...
+   - <nama materi>.pdf
+   - teks.md (teks yang ditulis AI, untuk dicek dulu sebelum dikumpulkan)
+
+Menambah pilihan
+- Tulisan tangan baru: taruh file .ttf di folder template-tulisan.
+- Kertas baru: taruh gambar .png/.jpg di folder background. Kertas bergaris
+  akan dideteksi garisnya otomatis, kertas polos memakai jarak baris rata.
+
+Catatan
+- Pengaturan (termasuk API key) disimpan di %APPDATA%\AI-TULIS\config.json,
+  di luar folder ini, jadi tidak ikut terbagi kalau folder ini kamu kirim ke
+  teman.
+- Selalu baca lagi hasilnya. AI bisa salah menulis nama atau angka.
+- Font tulisan tidak punya simbol seperti # @ &, jadi simbol itu otomatis
+  dibuang atau diganti kata.

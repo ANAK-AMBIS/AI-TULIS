@@ -1,0 +1,23 @@
+# hanya file AI TULIS yang ikut repo
+/*
+!/.gitignore
+!/README.md
+!/CARA-PAKAI.txt
+!/AI-TULIS.bat
+!/ai_tulis.py
+!/engine.py
+!/requirements.txt
+!/Aturan/
+!/template-tulisan/
+!/background/
+!/materi/
+!/output/
+
+# font tulisan pribadi tidak dibagikan
+template-tulisan/*
+!template-tulisan/.gitkeep
+materi/*
+!materi/.gitkeep
+output/*
+!output/.gitkeep
+__pycache__/
