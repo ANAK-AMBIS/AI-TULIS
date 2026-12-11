@@ -19,8 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 PAGE_W = 1056          # semua kertas diskalakan ke lebar ini
 LEFT0 = 60
-BASE = 3               # jarak huruf dari garis
-BASE_IDENT = 2
+BASE = 3               # jarak baseline ke garis (diatur setup() dari tebal garis)
 INK = (22, 22, 24)
 DEEP = set("fgjG")     # huruf berekor ke bawah: ukurannya dibatasi
 
@@ -69,43 +68,57 @@ def build_variants(src):
 
 
 def detect_lines(img):
-    """Cari garis horizontal kertas. Return (lines, spasi) atau (None, None)
-    kalau kertasnya polos."""
+    """Cari garis horizontal kertas. Return (lines, spasi, tebal) atau
+    (None, None, None) kalau kertasnya polos."""
     W, H = img.size
     band = img.convert("L").crop((int(W * 0.25), 0, int(W * 0.75), H))
     col = list(band.resize((1, H), Image.BOX).getdata())
     med = statistics.median(col)
     dark = [v < med - 15 for v in col]
-    centers, y = [], 0
+    bands, y = [], 0
     while y < H:
         if dark[y]:
             y0 = y
             while y < H and dark[y]:
                 y += 1
-            centers.append((y0 + y - 1) / 2)
+            bands.append(((y0 + y - 1) / 2, y - y0))
         y += 1
-    if len(centers) < 12:
-        return None, None
+    if len(bands) < 12:
+        return None, None, None
+    centers = [c for c, _ in bands]
     gaps = [b - a for a, b in zip(centers, centers[1:])]
     g0 = statistics.median(gaps)
     if not 20 <= g0 <= 70:
-        return None, None
+        return None, None, None
     # ambil deretan garis terpanjang yang jaraknya teratur
-    best, cur = [], [centers[0]]
-    for a, b in zip(centers, centers[1:]):
-        if abs((b - a) - g0) <= g0 * 0.2:
+    best, cur = [], [bands[0]]
+    for a, b in zip(bands, bands[1:]):
+        if abs((b[0] - a[0]) - g0) <= g0 * 0.2:
             cur.append(b)
         else:
             best = max(best, cur, key=len)
             cur = [b]
     best = max(best, cur, key=len)
     if len(best) < 12:
-        return None, None
-    return [int(round(c)) for c in best], g0
+        return None, None, None
+    thick = statistics.median(t for _, t in best)
+    return [int(round(c)) for c, _ in best], g0, thick
+
+
+def top_ink(img, y_stop):
+    """Baris tergelap di area atas kertas (mis. border). None kalau kosong."""
+    if y_stop <= 0:
+        return None
+    W = img.size[0]
+    band = img.convert("L").crop((int(W * 0.25), 0, int(W * 0.75), y_stop))
+    col = list(band.resize((1, y_stop), Image.BOX).getdata())
+    med = statistics.median(col)
+    ys = [y for y, v in enumerate(col) if v < med - 15]
+    return max(ys) if ys else None
 
 
 def setup(paper_path, font_path, seed=20261007):
-    global PAPER_IMG, LINES, GEND, SIZE, ISZ, HSZ, IND, FMILIK, VARIANTS, HAVE, _FONTS, rnd
+    global PAPER_IMG, LINES, GEND, SIZE, ISZ, HSZ, IND, BASE, FMILIK, VARIANTS, HAVE, _FONTS, rnd
     rnd = random.Random(seed)
     img = Image.open(paper_path).convert("RGB")
     if img.width != PAGE_W:
@@ -113,7 +126,7 @@ def setup(paper_path, font_path, seed=20261007):
     PAPER_IMG = img
     W, H = img.size
 
-    lines, gap = detect_lines(img)
+    lines, gap, thick = detect_lines(img)
     if lines:
         LINES = lines
         # ujung kanan garis (median), teks tidak boleh lewat ini
@@ -134,6 +147,15 @@ def setup(paper_path, font_path, seed=20261007):
     SIZE = max(14, round(22 * gap / 34.5))
     K = SIZE / 54.0
     HSZ, ISZ, IND = int(58 * K), int(56 * K), int(115 * K)
+    # baseline harus di atas tebal garis, bukan nempel (font bisa turun sedikit di bawah baseline)
+    BASE = max(3, int(thick // 2 + 3)) if thick else 3
+    # border atas kertas bisa mepet garis tulis pertama -> huruf tinggi bakal nabrak, buang garis itu
+    drop = int(thick or 0) + 2
+    need = min(ISZ * 1.15 + BASE, gap - (thick or 0) - 2)
+    head = top_ink(img, LINES[0] - drop)
+    while head is not None and LINES[0] - head < need:
+        LINES.pop(0)
+        head = top_ink(img, LINES[0] - drop)
 
     FMILIK, VARIANTS = build_variants(font_path)
     HAVE = set(TTFont(FMILIK).getBestCmap().keys())
@@ -240,9 +262,10 @@ def toks_width(toks, size):
     return tot
 
 
-def put_line(paper, y_line, ln, x_left, slope, size=None, base=BASE,
+def put_line(paper, y_line, ln, x_left, slope, size=None, base=None,
              steady=False, target=None, prebuilt=None):
     size = size or SIZE
+    base = BASE if base is None else base
     toks = prebuilt if prebuilt is not None else build_toks(ln, size)
     spb = font_of(size).getlength(" ")
     nsp = sum(1 for t in toks if t[0] == "s")
@@ -315,7 +338,7 @@ class Flow:
             if not self.need(1):
                 self.newpage()
             put_line(self.paper, self.y(), ln, LEFT0 + rnd.uniform(-3, 3), 0.0,
-                     size=ISZ, base=BASE_IDENT, steady=True)
+                     size=ISZ, steady=True)
             self.row += 1
 
     def para(self, txt, indent=False):
