@@ -3,6 +3,7 @@
 Resume tulisan tangan otomatis. Masukkan folder materi (pptx, pdf, docx, txt, gambar), AI menulis resumenya dengan gaya bahasa mahasiswa, lalu hasilnya digambar dengan font tulisan tanganmu di atas kertas pilihan.
 <div align="center">
   <img src="resume_1.png" width="350">
+  <img width="1520" height="600" alt="header-fixed" src="https://github.com/user-attachments/assets/c0ebae1b-28b1-43c6-8d07-9bff3b352b08" />
 </div>
 
 Hasil ada di `output/<nama_folder_materi>/`: halaman PNG, PDF, dan `teks.md`.
