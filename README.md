@@ -1,7 +1,10 @@
 # AI TULIS
 
 Resume tulisan tangan otomatis. Masukkan folder materi (pptx, pdf, docx, txt, gambar), AI menulis resumenya dengan gaya bahasa mahasiswa, lalu hasilnya digambar dengan font tulisan tanganmu di atas kertas pilihan.
-![Preview Hasil](resume_1.png)
+<div align="center">
+  <img src="resume_1.png" width="350">
+</div>
+
 Hasil ada di `output/<nama_folder_materi>/`: halaman PNG, PDF, dan `teks.md`.
 
 ## Cara pakai
